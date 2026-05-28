@@ -1,0 +1,169 @@
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f4f6f8;
+}
+
+/* Sidebar */
+
+.sidebar {
+  width: 250px;
+  background-color: #1f2937;
+  color: white;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 40px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar li {
+  margin: 25px 0;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: white;
+  font-size: 20px;
+}
+
+.sidebar a:hover {
+  color: #60a5fa;
+}
+
+/* Main Content */
+
+.main-content {
+  flex: 1;
+  padding: 30px;
+}
+
+/* Navbar */
+
+.navbar {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.navbar h1 {
+  font-size: 45px;
+}
+
+/* Dashboard Cards */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  margin-bottom: 15px;
+  font-size: 30px;
+}
+
+.card p {
+  font-size: 28px;
+}
+
+/* Tables Section */
+
+.tables-container {
+  display: flex;
+  gap: 30px;
+  margin-top: 40px;
+  align-items: stretch;
+}
+
+/* Audit Table + Checklist Table */
+
+.audit-table,
+.response-table {
+  flex: 1;
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+
+ min-height: 350px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Table Headings */
+
+.audit-table h2,
+.response-table h2 {
+  margin-bottom: 20px;
+}
+
+/* Table Styling */
+
+.audit-table table,
+.response-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Scrollable Table Body */
+
+.audit-table tbody,
+.response-table tbody {
+  display: block;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* Keep Table Alignment Proper */
+
+.audit-table thead,
+.response-table thead,
+.audit-table tbody tr,
+.response-table tbody tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Table Cells */
+
+.audit-table th,
+.audit-table td,
+.response-table th,
+.response-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+/* Table Header Background */
+
+.audit-table th,
+.response-table th {
+  background-color: #f3f4f6;
+}
+.audit-table,
+.response-table {
+  justify-content: flex-start;
+}
+
+.audit-table table,
+.response-table table {
+  margin-top: 10px;
+}

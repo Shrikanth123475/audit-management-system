@@ -1,0 +1,57 @@
+.nc-container {
+  padding: 40px;
+  background-color: #f4f6f8;
+  min-height: 100vh;
+}
+
+.nc-form {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 600px;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nc-form input,
+.nc-form select,
+.nc-form textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.nc-form button {
+  padding: 14px;
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.nc-table {
+  margin-top: 40px;
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+}
+
+.nc-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.nc-table th,
+.nc-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+.nc-table th {
+  background-color: #f3f4f6;
+}

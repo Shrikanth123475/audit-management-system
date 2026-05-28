@@ -1,0 +1,58 @@
+.capa-container {
+  padding: 40px;
+  background-color: #f4f6f8;
+  min-height: 100vh;
+}
+
+.capa-form {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 650px;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.capa-form input,
+.capa-form select,
+.capa-form textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.capa-form button {
+  padding: 14px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.capa-table {
+  margin-top: 40px;
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+}
+
+.capa-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.capa-table th,
+.capa-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+.capa-table th {
+  background-color: #f3f4f6;
+}
