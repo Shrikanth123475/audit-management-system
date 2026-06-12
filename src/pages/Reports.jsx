@@ -39,31 +39,82 @@ const downloadPDF = () => {
       "report-section"
     );
 
-  html2canvas(input).then(
-    (canvas) => {
+  html2canvas(
 
-      const imgData =
+    input,
 
-        canvas.toDataURL(
-          "image/png"
-        );
+    {
+      scale: 2
+    }
 
-      const pdf =
-        new jsPDF(
-          "p",
-          "mm",
-          "a4"
-        );
+  ).then((canvas) => {
 
-      const pdfWidth =
-        pdf.internal.pageSize.getWidth();
+    const imgData =
 
-      const pdfHeight =
+      canvas.toDataURL(
+        "image/png"
+      );
 
-        (
-          canvas.height *
-          pdfWidth
-        ) / canvas.width;
+    const pdf =
+
+      new jsPDF(
+        "p",
+        "mm",
+        "a4"
+      );
+
+    const pdfWidth =
+
+      210;
+
+    const pdfHeight =
+
+      297;
+
+    const imgWidth =
+      pdfWidth;
+
+    const imgHeight =
+
+      (
+        canvas.height *
+        imgWidth
+      ) / canvas.width;
+
+    let heightLeft =
+      imgHeight;
+
+    let position = 0;
+
+    pdf.addImage(
+
+      imgData,
+
+      "PNG",
+
+      0,
+
+      position,
+
+      imgWidth,
+
+      imgHeight
+
+    );
+
+    heightLeft -=
+      pdfHeight;
+
+    while (
+      heightLeft > 0
+    ) {
+
+      position =
+
+        heightLeft -
+        imgHeight;
+
+      pdf.addPage();
 
       pdf.addImage(
 
@@ -73,20 +124,24 @@ const downloadPDF = () => {
 
         0,
 
-        0,
+        position,
 
-        pdfWidth,
+        imgWidth,
 
-        pdfHeight
+        imgHeight
 
       );
 
-      pdf.save(
-        "Audit_Report.pdf"
-      );
+      heightLeft -=
+        pdfHeight;
 
     }
-  );
+
+    pdf.save(
+      "Audit_Report.pdf"
+    );
+
+  });
 
 };
   const [files, setFiles] =
@@ -123,15 +178,18 @@ const downloadPDF = () => {
 
   }, []);
 
-  return (
+return (
+
+  <div>
+
 
     <div
 
-  id="report-section"
+      id="report-section"
 
-  style={{ padding: "40px" }}
+      style={{ padding: "40px" }}
 
->
+    >
 
       <h1>
         Reports & Analytics
@@ -139,10 +197,8 @@ const downloadPDF = () => {
 
       {
 
-    files
-
-  .slice(-1)
-
+  files
+  .slice(0, 1)
   .map((file, index) => {
 
           if (!file.uploaded_data) {
@@ -362,47 +418,172 @@ const downloadPDF = () => {
               }));
 
           }
+/* =========================
+   SEVERITY ANALYTICS
+========================= */
 
+const severityColumn =
+  columns.find(
+
+    (col) =>
+
+      col
+        .toLowerCase()
+        .includes("severity")
+
+  );
+
+let severityData = [];
+
+if (
+  severityColumn &&
+  isArrayData
+) {
+
+  const severityCounts = {};
+
+  parsedData.forEach((row) => {
+
+    const value =
+      row[severityColumn];
+
+    severityCounts[value] =
+
+      (severityCounts[value] || 0) + 1;
+
+  });
+
+  severityData =
+
+    Object.keys(
+      severityCounts
+    ).map((key) => ({
+
+      name: key,
+
+      value:
+        severityCounts[key]
+
+    }));
+
+}
           /* =========================
              DYNAMIC DATA
           ========================= */
 
-          const dynamicDepartmentData =
+       const dynamicDepartmentData =
 
-            departmentChartData.map(
-              (item) => ({
+  departmentChartData.map(
+    (item) => {
 
-                department:
-                  item.name,
+      const deptRows =
 
-                risk:
-                  Math.floor(
-                    Math.random() * 40
-                  ) + 60,
+        parsedData.filter(
+          (row) =>
 
-                open:
-                  Math.floor(
-                    Math.random() * 10
-                  ) + 1,
+            row[
+              departmentColumn
+            ] === item.name
+        );
 
-                closed:
-                  Math.floor(
-                    Math.random() * 10
-                  ) + 1,
+      const statusField =
 
-                score:
-                  Math.floor(
-                    Math.random() * 30
-                  ) + 70,
+  Object.keys(
+    deptRows[0] || {}
+  ).find(
 
-                size:
-                  Math.floor(
-                    Math.random() * 300
-                  ) + 100
+    (key) =>
 
-              })
-            );
+      key
+        .toLowerCase()
+        .includes("status")
 
+  );
+
+const openCount =
+
+  deptRows.filter(
+    (row) => {
+
+      const value =
+
+        String(
+          row[statusField] || ""
+        ).toLowerCase();
+
+      return (
+
+        value === "no"
+
+      );
+
+    }
+  ).length;
+
+const closedCount =
+
+  deptRows.filter(
+    (row) => {
+
+      const value =
+
+        String(
+          row[statusField] || ""
+        ).toLowerCase();
+
+      return (
+
+        value === "yes"
+
+      );
+
+    }
+  ).length;
+
+      const totalDeptRows =
+        deptRows.length;
+
+      const complianceScore =
+
+        totalDeptRows > 0
+
+          ? Math.round(
+
+              (
+                closedCount /
+
+                totalDeptRows
+              ) * 100
+
+            )
+
+          : 0;
+
+      return {
+
+        department:
+          item.name,
+
+        open:
+          openCount,
+
+        closed:
+          closedCount,
+
+        risk:
+          100 -
+          complianceScore,
+
+        score:
+          complianceScore,
+
+        size:
+          totalDeptRows
+
+      };
+
+    }
+  );   
           /* =========================
              COMPLIANCE SCORE
           ========================= */
@@ -426,35 +607,56 @@ const downloadPDF = () => {
              TREND DATA
           ========================= */
 
-          const trendData = [
+          const trendData =
 
-            {
-              month: "Jan",
-              compliance: 65
-            },
+  departmentChartData.map(
+    (dept) => {
 
-            {
-              month: "Feb",
-              compliance: 72
-            },
+      const deptRows =
 
-            {
-              month: "Mar",
-              compliance: 81
-            },
+        parsedData.filter(
+          (row) =>
 
-            {
-              month: "Apr",
-              compliance: 76
-            },
+            row[departmentColumn] ===
+            dept.name
+        );
 
-            {
-              month: "May",
-              compliance: 88
-            }
+      const yesCount =
 
-          ];
+        deptRows.filter(
+          (row) =>
 
+            String(
+              row.Status || ""
+            ).toLowerCase() === "yes"
+        ).length;
+
+      const compliance =
+
+        deptRows.length > 0
+
+          ? Math.round(
+
+              (
+                yesCount /
+                deptRows.length
+              ) * 100
+
+            )
+
+          : 0;
+
+      return {
+
+        month:
+          dept.name,
+
+        compliance
+
+      };
+
+    }
+  );
           /* =========================
              GAUGE DATA
           ========================= */
@@ -486,43 +688,157 @@ const downloadPDF = () => {
 
           const heatmapData =
             dynamicDepartmentData;
+/* =========================
+   OVERDUE CAPA ANALYTICS
+========================= */
 
+const today = new Date();
+
+const overdueCAPAs =
+
+  parsedData.filter((row) => {
+
+    const dueDate =
+      row["Due Date"];
+
+    const capaRequired =
+
+      String(
+        row["CAPA Required"] || ""
+      ).toLowerCase();
+
+    const status =
+
+      String(
+        row["Status"] || ""
+      ).toLowerCase();
+
+    if (
+      !dueDate ||
+      capaRequired !== "yes"
+    ) {
+
+      return false;
+
+    }
+
+    return (
+
+      new Date(dueDate) <
+        today &&
+
+      status !== "yes"
+
+    );
+
+  });
+
+const overdueCAPACount =
+  overdueCAPAs.length;
+  const completedCAPAs =
+
+  parsedData.filter((row) => {
+
+    const capaRequired =
+
+      String(
+        row["CAPA Required"] || ""
+      ).toLowerCase();
+
+    const status =
+
+      String(
+        row["Status"] || ""
+      ).toLowerCase();
+
+    return (
+
+      capaRequired === "yes" &&
+
+      status === "yes"
+
+    );
+
+  }).length;
+
+const openCAPAs =
+
+  parsedData.filter((row) => {
+
+    const capaRequired =
+
+      String(
+        row["CAPA Required"] || ""
+      ).toLowerCase();
+
+    const status =
+
+      String(
+        row["Status"] || ""
+      ).toLowerCase();
+
+    return (
+
+      capaRequired === "yes" &&
+
+      status !== "yes"
+
+    );
+
+  }).length;
+
+const capaStatusData = [
+
+  {
+    name: "Completed",
+    value: completedCAPAs
+  },
+
+  {
+    name: "Open",
+    value: openCAPAs
+  },
+
+  {
+    name: "Overdue",
+    value: overdueCAPACount
+  }
+
+];
           /* =========================
              GANTT DATA
           ========================= */
 
-          const ganttData = [
+          const ganttData =
 
-            {
-              task:
-                "Fire Safety CAPA",
+  parsedData
 
-              progress: 80
-            },
+    .filter(
+      (row) =>
 
-            {
-              task:
-                "PPE Training",
+        String(
+          row["CAPA Required"] || ""
+        ).toLowerCase() === "yes"
+    )
 
-              progress: 45
-            },
+    .map((row) => ({
 
-            {
-              task:
-                "Machine Calibration",
+      task:
+        row.Question ||
 
-              progress: 95
-            },
+        "CAPA Action",
 
-            {
-              task:
-                "Emergency Drill",
+      progress:
 
-              progress: 60
-            }
+        String(
+          row.Status || ""
+        ).toLowerCase() === "yes"
 
-          ];
+          ? 100
 
+          : 50
+
+    }));
           /* =========================
              RADAR DATA
           ========================= */
@@ -561,36 +877,85 @@ const downloadPDF = () => {
 
               })
             );
+console.log(
+  "Department Chart Data",
+  departmentChartData
+);
 
+console.log(
+  "Dynamic Department Data",
+  dynamicDepartmentData
+);
+
+console.log(
+  "Radar Data",
+  radarData
+);
+
+console.log(
+  "Stacked Data",
+  stackedBarData
+);
           /* =========================
              FUNNEL DATA
           ========================= */
+const totalRecords =
+  parsedData.length;
 
-          const funnelData = [
+const capaRequiredCount =
 
-            {
-              stage: "Created",
-              value: 120
-            },
+  parsedData.filter(
+    (row) =>
 
-            {
-              stage: "Assigned",
-              value: 95
-            },
+      String(
+        row["CAPA Required"] || ""
+      ).toLowerCase() === "yes"
+  ).length;
 
-            {
-              stage:
-                "In Progress",
+const closedFindings =
 
-              value: 70
-            },
+  parsedData.filter(
+    (row) =>
 
-            {
-              stage: "Closed",
-              value: 50
-            }
+      String(
+        row["Status"] || ""
+      ).toLowerCase() === "yes"
+  ).length;
 
-          ];
+const openFindings =
+
+  parsedData.filter(
+    (row) =>
+
+      String(
+        row["Status"] || ""
+      ).toLowerCase() === "no"
+  ).length;
+
+const funnelData = [
+
+  {
+    stage: "Total Audits",
+    value: totalRecords
+  },
+
+  {
+    stage: "CAPA Required",
+    value: capaRequiredCount
+  },
+
+  {
+    stage: "Open Findings",
+    value: openFindings
+  },
+
+  {
+    stage: "Closed Findings",
+    value: closedFindings
+  }
+
+];
+         
 
           /* =========================
              TREEMAP DATA
@@ -911,7 +1276,87 @@ const downloadPDF = () => {
                 )
 
               }
+{
 
+  severityData.length > 0 && (
+
+    <div
+
+      style={{
+
+        marginTop: "20px"
+
+      }}
+
+    >
+
+      <h3>
+        Severity Distribution
+      </h3>
+
+      <PieChart
+
+        width={450}
+
+        height={300}
+
+      >
+
+        <Pie
+
+          data={severityData}
+
+          dataKey="value"
+
+          cx="50%"
+
+          cy="50%"
+
+          outerRadius={100}
+
+          label
+
+        >
+
+          {
+
+            severityData.map(
+              (
+                entry,
+                index
+              ) => (
+
+                <Cell
+
+                  key={index}
+
+                  fill={
+                    COLORS[
+                      index %
+                      COLORS.length
+                    ]
+                  }
+
+                />
+
+              )
+            )
+
+          }
+
+        </Pie>
+
+        <Tooltip />
+
+        <Legend />
+
+      </PieChart>
+
+    </div>
+
+  )
+
+}
               {/* LINE CHART */}
 
               <div
@@ -1021,7 +1466,130 @@ const downloadPDF = () => {
                 </h1>
 
               </div>
+<div
 
+  style={{
+
+    marginTop: "20px",
+
+    padding: "20px",
+
+    backgroundColor:
+      "#fee2e2",
+
+    borderRadius: "10px",
+
+    border:
+      "1px solid #dc2626"
+
+  }}
+
+>
+
+  <h3>
+    Overdue CAPA Tracker
+  </h3>
+<div
+
+  style={{
+
+    marginTop: "20px",
+
+    padding: "20px",
+
+    border: "1px solid #ddd",
+
+    borderRadius: "10px"
+
+  }}
+
+>
+
+  <h3>
+    CAPA Status Dashboard
+  </h3>
+
+  <PieChart
+    width={450}
+    height={300}
+  >
+
+    <Pie
+
+      data={capaStatusData}
+
+      dataKey="value"
+
+      cx="50%"
+
+      cy="50%"
+
+      outerRadius={100}
+
+      label
+
+    >
+
+      <Cell fill="#16a34a" />
+
+      <Cell fill="#f59e0b" />
+
+      <Cell fill="#dc2626" />
+
+    </Pie>
+
+    <Tooltip />
+
+    <Legend />
+
+  </PieChart>
+
+  <p>
+
+    ✅ Completed:
+    {" "}
+    <strong>
+      {completedCAPAs}
+    </strong>
+
+  </p>
+
+  <p>
+
+    🟡 Open:
+    {" "}
+    <strong>
+      {openCAPAs}
+    </strong>
+
+  </p>
+
+  <p>
+
+    🔴 Overdue:
+    {" "}
+    <strong>
+      {overdueCAPACount}
+    </strong>
+
+  </p>
+
+</div>
+  <h1
+    style={{
+      color: "#dc2626"
+    }}
+  >
+
+    {overdueCAPACount}
+
+  </h1>
+
+  <p>
+    Overdue Corrective Actions
+  </p>
+
+</div>
               {/* HEATMAP */}
 
               <div
@@ -1516,140 +2084,112 @@ const downloadPDF = () => {
 
               {/* SMART TEXT */}
 
-              {
+              <div
 
-                rawText && (
+  style={{
 
-                  <div
+    marginTop: "20px",
 
-                    style={{
+    padding: "20px",
 
-                      marginTop: "20px",
+    backgroundColor: "#ede9fe",
 
-                      padding: "20px",
+    borderRadius: "10px"
 
-                      backgroundColor:
-                        "#ede9fe",
+  }}
 
-                      borderRadius: "10px"
+>
 
-                    }}
+  <h3>
+    Smart Text Analytics
+  </h3>
 
-                  >
+  <p>
+    High Risk Mentions:
+    {" "}
+    <strong>
+      {smartTextAnalytics.highRiskCount}
+    </strong>
+  </p>
 
-                    <h3>
-                      Smart Text Analytics
-                    </h3>
+  <p>
+    Open Findings:
+    {" "}
+    <strong>
+      {smartTextAnalytics.openCount}
+    </strong>
+  </p>
 
-                    <p>
+  <p>
+    CAPA Mentions:
+    {" "}
+    <strong>
+      {smartTextAnalytics.capaCount}
+    </strong>
+  </p>
 
-                      High Risk Mentions:
-                      {" "}
-
-                      <strong>
-
-                        {
-                          smartTextAnalytics
-                          .highRiskCount
-                        }
-
-                      </strong>
-
-                    </p>
-
-                    <p>
-
-                      Open Findings:
-                      {" "}
-
-                      <strong>
-
-                        {
-                          smartTextAnalytics
-                          .openCount
-                        }
-
-                      </strong>
-
-                    </p>
-
-                    <p>
-
-                      CAPA Mentions:
-                      {" "}
-
-                      <strong>
-
-                        {
-                          smartTextAnalytics
-                          .capaCount
-                        }
-
-                      </strong>
-
-                    </p>
-
-                  </div>
-
-                )
-
-              }
+</div>
 
             </div>
 
           );
-        })
 
+      
+          
+
+        })
       }
 
-      <div
+    </div>
+
+    <div
+
+      style={{
+
+        textAlign: "center",
+
+        marginTop: "30px",
+
+        marginBottom: "30px"
+
+      }}
+
+    >
+
+      <button
+
+        onClick={downloadPDF}
 
         style={{
 
-          marginTop: "30px",
+          padding: "14px 25px",
 
-          textAlign: "center"
+          backgroundColor: "#2563eb",
+
+          color: "#fff",
+
+          border: "none",
+
+          borderRadius: "10px",
+
+          cursor: "pointer",
+
+          fontWeight: "bold"
 
         }}
 
       >
 
-        <button
+        Download PDF Report
 
-          onClick={downloadPDF}
-
-          style={{
-
-            padding: "14px 25px",
-
-            backgroundColor: "#2563eb",
-
-            color: "#fff",
-
-            border: "none",
-
-            borderRadius: "10px",
-
-            cursor: "pointer",
-
-            fontSize: "16px",
-
-            fontWeight: "bold"
-
-          }}
-
-        >
-
-          Download PDF Report
-
-        </button>
-
-      </div>
+      </button>
 
     </div>
 
-  );
+  </div>
+
+);
 
 }
-
+      
 export default Reports;
